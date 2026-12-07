@@ -6,9 +6,33 @@ The project entails building a Python tool that detects when files in a folder a
 ## Deliverables
 ### Week 1
 Reading files in binary mode with Python.  
-Writing Python script that calculates SHA-256 hashes for files using the Hashlib module.
+Writing Python script that calculates SHA-256 hashes for files using the Hashlib module.  
+
+**What the script does**
+- `hash_file(file_path)` reads a file in 4096-byte chunks and returns its SHA-256 hash.
+- It prints the hash of every file in `test_folder`, next to the file's name.
+- It catches `OSError`, so one missing or unreadable file doesn't stop the others. 
+
+**Errors I hit**
+- `TypeError`  
+I used `name` as a function with `()` instead of reading it as a property.
+- `FileNotFoundError`  
+The file name in my path didn't match the real file name.
+
+**Code-review findings**
+- The loop reopened the file on every pass.
+- I called `.encode()` on data that was already bytes.
+- The `return` was inside the loop.
+- I compared the result of `read()` to `""` instead of `b""`, so the loop would never have stopped.
+
+**Checks I ran**
+1. The Hash values remained the same no matter the number of times the code was run.
+2. A change in file2.txt led to the hash value changing considerably.
 
 ## Week 2
+
+
+
 
 
 > ⚠️ **Disclaimer:** 
