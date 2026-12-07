@@ -1,0 +1,8 @@
+Cybersecurity is becoming increasingly important in the modern digital world.
+Every organisation depends on information systems to perform daily operations.
+These systems often contain sensitive information that requires protection.
+Attackers continuously search for weaknesses in applications and networks.
+Developers must consider security throughout the development process.
+Automated security tools help identify potential problems early.
+Monitoring system activities can reveal unusual behaviour.
+A strong security strategy combines technology, processes and awareness.

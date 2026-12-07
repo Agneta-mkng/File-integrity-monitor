@@ -1,0 +1,7 @@
+Application Name: Student Management System
+Environment: Development
+Database: PostgreSQL
+Port: 5432
+Debug Mode: Enabled
+Logging: Active
+Backup: Daily

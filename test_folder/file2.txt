@@ -1,0 +1,4 @@
+Cloud computing has transformed how businesses manage their infrastructure.
+Organisations can now deploy applications without maintaining all their own physical servers.
+Security remains an important consideration when using cloud services.
+Proper monitoring helps identify unexpected changes and suspicious activities.

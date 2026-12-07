@@ -1,0 +1,8 @@
+Information security involves protecting data against unauthorised access, modification and destruction. 
+Organisations implement different security controls to reduce risks associated with their information systems. 
+Access control mechanisms ensure that users only interact with resources they are authorised to use. 
+Encryption protects sensitive information from unauthorised disclosure. 
+Hashing helps verify data integrity by generating unique fingerprints for files. 
+Security logs provide records of activities performed within a system. 
+Regular audits help identify weaknesses in existing security controls. 
+Combining these measures improves the overall security posture of an organisation.
