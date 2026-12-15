@@ -1,5 +1,7 @@
 import hashlib
 import pathlib
+import json
+import sys
 
 def hash_file(file_path):
     #creating the hash object
@@ -13,23 +15,56 @@ def hash_file(file_path):
         
     return hashed_data
 
+def snapshot(folder):
+    result = {}
+    for path in folder.rglob("*"):
+        if path.is_file():                       
+            key = str(path.relative_to(folder))                
+            result[key] = hash_file(path).hexdigest()
+    return result
+
+def save_baseline(snap, baseline_file):
+    with open(baseline_file, "w") as f:
+        json.dump(snap,f)
+
+def load_baseline(baseline_file):
+    with open(baseline_file) as f:
+        return json.load(f)
+
+def compare(old, new):
+    added = set(new)-set(old)       
+    deleted = set(old)-set(new)     
+    modified = [p for p in set(old) & set(new) if old[p] != new[p]]  
+    return added, deleted, modified
+
 if __name__ == "__main__" :
 
     folder = pathlib.Path("test_folder")
+    baseline_file = "baseline.json"
 
-    #Loop through the text files in the directory and hash them 
-    # and check using is_file() whether the file exists
-    for textFile in folder.iterdir():
-        try:
-            if textFile.is_file():
-                result = hash_file(textFile)
-                print(f"This is the hash value for {textFile.name}")
-                print(result.hexdigest())
-                print()
-        except OSError as er:
-            print(f"System error: {er.strerror}.\n Found in {textFile.name}")
+    if len(sys.argv) != 2 or sys.argv[1] not in ("baseline", "check"):
+        print("filewatch.py baseline check")
+        sys.exit(1)
+
+    if sys.argv[1] == "baseline":
+        save_baseline(snapshot(folder), baseline_file)
+        print("Baseline saved.")
+    else:
+        old = load_baseline(baseline_file)
+        new = snapshot(folder)
+        added, deleted, modified = compare(old, new)
+
+        for title, items in (("Added", added), ("Modified", modified), ("Deleted", deleted)):
+            print(f"{title}:")
+            if items:
+                for p in sorted(items):
+                    print(f"  {p}")
+            else:
+                print("  none")
+
         
 
+    
 
 
 
