@@ -2,6 +2,8 @@ import hashlib
 import pathlib
 import json
 import sys
+import time
+
 
 def hash_file(file_path):
     #creating the hash object
@@ -37,23 +39,12 @@ def compare(old, new):
     modified = [p for p in set(old) & set(new) if old[p] != new[p]]  
     return added, deleted, modified
 
-if __name__ == "__main__" :
-
-    folder = pathlib.Path("test_folder")
-    baseline_file = "baseline.json"
-
-    if len(sys.argv) != 2 or sys.argv[1] not in ("baseline", "check"):
-        print("filewatch.py baseline check")
-        sys.exit(1)
-
-    if sys.argv[1] == "baseline":
-        save_baseline(snapshot(folder), baseline_file)
-        print("Baseline saved.")
-    else:
-        old = load_baseline(baseline_file)
+def watch(baseline_file):
+    old = load_baseline(baseline_file)
+    #continously loop in order to monitor the files constantly
+    while True:
         new = snapshot(folder)
         added, deleted, modified = compare(old, new)
-
         for title, items in (("Added", added), ("Modified", modified), ("Deleted", deleted)):
             print(f"{title}:")
             if items:
@@ -61,6 +52,39 @@ if __name__ == "__main__" :
                     print(f"  {p}")
             else:
                 print("  none")
+        time.sleep(5)
+
+if __name__ == "__main__" :
+
+    folder = pathlib.Path("test_folder")
+    baseline_file = "baseline.json"
+
+    if len(sys.argv) !=2 or sys.argv[1] not in ("baseline", "check", "watch"):
+        print("filewatch.py baseline check")
+        sys.exit(1)
+
+    if sys.argv[1] == "baseline":
+        save_baseline(snapshot(folder), baseline_file)
+        print("Baseline saved.")
+
+    elif sys.argv [1] == "watch":
+        print("Continuous monitoring")
+        watch(baseline_file)
+        
+    #if the command typed in is check
+    else:
+        old = load_baseline(baseline_file)
+        new = snapshot(folder)
+        added, deleted, modified = compare(old, new)
+        for title, items in (("Added", added), ("Modified", modified), ("Deleted", deleted)):
+            print(f"{title}:")
+            if items:
+                for p in sorted(items):
+                    print(f"  {p}")
+            else:
+                print("  none")
+
+    
 
         
 
