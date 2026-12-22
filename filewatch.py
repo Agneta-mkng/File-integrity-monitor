@@ -5,6 +5,7 @@ import sys
 import time
 import logging
 import fnmatch
+import hmac
 
 logging.basicConfig(
     filename="filewatch.log",                 
@@ -75,6 +76,22 @@ def still_missing(deleted, folder):
             gone.add(p)
     return gone
 
+def sign_baseline(baseline_file, key_file):
+    with open(key_file, "rb") as f:
+        key = f.read().strip()
+    with open(baseline_file, "rb") as f:
+        data = f.read()
+    return hmac.new(key, data, hashlib.sha256).hexdigest()
+
+#recomputes the signature and compares it with the stored one
+def verify_baseline(baseline_file, key_file, sig_file):
+    try:
+        with open(sig_file) as f:
+            stored = f.read().strip()
+        return hmac.compare_digest(sign_baseline(baseline_file, key_file), stored)
+    except FileNotFoundError:
+        return False
+    
 def watch(baseline_file):
     old = load_baseline(baseline_file)
     #continously loop in order to monitor the files constantly
@@ -98,13 +115,22 @@ if __name__ == "__main__" :
     folder = pathlib.Path("test_folder")
     baseline_file = "baseline.json"
     ignore_patterns = load_ignore("ignore.json")
+    key_file = "baseline.key"
+    sig_file = "baseline.sig"
 
     if len(sys.argv) !=2 or sys.argv[1] not in ("baseline", "check", "watch"):
         print("filewatch.py baseline check")
         sys.exit(1)
 
+    if sys.argv[1] in ("check","watch") and not verify_baseline(baseline_file,key_file,sig_file):
+        print(f"{RED}WARNING: baseline missing, unsigned or modified. Refusing to run.{RESET}")
+        logging.error("Baseline failed signature check")
+        sys.exit(1)
+
     if sys.argv[1] == "baseline":
         save_baseline(snapshot(folder,ignore_patterns), baseline_file)
+        with open(sig_file, "w") as f:
+            f.write(sign_baseline(baseline_file,key_file))
         print("Baseline saved.")
 
     elif sys.argv [1] == "watch":
