@@ -3,7 +3,13 @@ import pathlib
 import json
 import sys
 import time
+import logging
 
+logging.basicConfig(
+    filename="filewatch.log",                 
+    level=logging.INFO,            
+    format="%(asctime)s %(levelname)s %(message)s"
+)
 
 def hash_file(file_path):
     #creating the hash object
@@ -43,7 +49,16 @@ def compare(old, new):
     added = set(new)-set(old)       
     deleted = set(old)-set(new)     
     modified = [p for p in set(old) & set(new) if old[p] != new[p]]  
+    deleted = still_missing(deleted, folder)
     return added, deleted, modified
+
+#This function checks if the file path exists but compare detects it as deleted as the file permissions do not allow the file to be read.
+def still_missing(deleted, folder):
+    gone = set()
+    for p in deleted:
+        if not (folder / p).exists():
+            gone.add(p)
+    return gone
 
 def watch(baseline_file):
     old = load_baseline(baseline_file)
@@ -52,6 +67,7 @@ def watch(baseline_file):
         new = snapshot(folder)
         added, deleted, modified = compare(old, new)
         for title, items in (("Added", added), ("Modified", modified), ("Deleted", deleted)):
+            deleted = still_missing(deleted, folder)
             print(f"{title}:")
             if items:
                 for p in sorted(items):
@@ -77,6 +93,7 @@ if __name__ == "__main__" :
         try:
             print("Continuous monitoring")
             watch(baseline_file)
+        
         except KeyboardInterrupt:
             print("The continuous monitor is exiting...")
         
@@ -85,6 +102,7 @@ if __name__ == "__main__" :
         old = load_baseline(baseline_file)
         new = snapshot(folder)
         added, deleted, modified = compare(old, new)
+        deleted = still_missing(deleted, folder)
         for title, items in (("Added", added), ("Modified", modified), ("Deleted", deleted)):
             print(f"{title}:")
             if items:
