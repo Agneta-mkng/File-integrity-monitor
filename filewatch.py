@@ -20,10 +20,16 @@ def hash_file(file_path):
 def snapshot(folder):
     result = {}
     for path in folder.rglob("*"):
-        if path.is_file():                       
-            key = str(path.relative_to(folder))                
-            result[key] = hash_file(path).hexdigest()
+        try:
+            if path.is_file():                       
+                key = str(path.relative_to(folder))                
+                result[key] = hash_file(path).hexdigest()
+    
+        except OSError as e:
+            print(f" [{e.errno}] : {e.strerror} on file {path}")
+
     return result
+
 
 def save_baseline(snap, baseline_file):
     with open(baseline_file, "w") as f:
@@ -68,8 +74,11 @@ if __name__ == "__main__" :
         print("Baseline saved.")
 
     elif sys.argv [1] == "watch":
-        print("Continuous monitoring")
-        watch(baseline_file)
+        try:
+            print("Continuous monitoring")
+            watch(baseline_file)
+        except KeyboardInterrupt:
+            print("The continuous monitor is exiting...")
         
     #if the command typed in is check
     else:
